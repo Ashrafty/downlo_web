@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Downlo — Save Videos, Photos &amp; Music. Clean &amp; Crisp.</title>
-  <meta name="description" content="Downlo is the Obsidian Studio media downloader for TikTok, YouTube, Shorts, Instagram, Facebook & X. Zero watermarks, MP3 extraction, background audio player, and offline vault." />
+  <meta name="description" content="Downlo is the Obsidian Studio media downloader for TikTok, YouTube, Shorts, Playlists, Instagram, Facebook & X. Zero watermarks, MP3 extraction, background audio player, and offline vault." />
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,7 +16,6 @@
   <div class="bg-glow bg-glow-lime" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
 
-  <!-- Navigation -->
   <header class="nav-wrap">
     <nav class="nav container">
       <a href="#top" class="brand">
@@ -25,31 +24,30 @@
       </a>
       <div class="nav-links">
         <a href="#try">Try Live</a>
-        <a href="#showcase">Interactive Tour</a>
+        <a href="#film">Launch Film</a>
+        <a href="#showcase">Screenshots</a>
         <a href="#features">Features</a>
         <a href="#faq">FAQ</a>
       </div>
       <div class="nav-actions">
-        <a href="https://github.com/Ashrafty/downlo_app" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
-        <a href="#download" class="btn btn-accent">Get Downlo</a>
+        <a href="https://github.com/Ashrafty/downlo-releases/releases/latest" target="_blank" rel="noopener" class="btn btn-ghost">Releases</a>
+        <a href="https://github.com/Ashrafty/downlo-releases/releases/latest" data-apk-download class="btn btn-accent">Download APK</a>
       </div>
     </nav>
   </header>
 
   <main id="top">
-    <!-- Hero -->
     <section class="hero container">
       <div class="hero-copy reveal">
         <div class="eyebrow-pill">
           <span class="pulse-dot"></span>
-          <span>OBSIDIAN STUDIO EDITION &middot; ANDROID &amp; WEB</span>
+          <span>OBSIDIAN STUDIO EDITION &middot; <span data-release-tag>LATEST RELEASE</span></span>
         </div>
         <h1>Save videos, photos &amp; music.<br /><span class="text-accent">Clean &amp; crisp.</span></h1>
         <p class="hero-sub">
-          The ultra-fast, watermark-free media studio for TikTok, YouTube, Shorts, Instagram, Facebook &amp; X. Built with an in-app Darkroom Video Feed, Obsidian MP3 Audio Player, and true lock-screen background playback.
+          The ultra-fast, watermark-free media studio for TikTok, YouTube, Shorts, full Playlists, Instagram, Facebook &amp; X. Built with an in-app Darkroom Video Feed, Obsidian MP3 Audio Player, and true lock-screen background playback.
         </p>
 
-        <!-- Live Web Downloader Widget -->
         <div id="try" class="live-dock">
           <div class="live-dock-header">
             <span class="mono-tag">LIVE WEB EXTRACTOR</span>
@@ -61,13 +59,7 @@
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
               </svg>
-              <input
-                id="web-url-input"
-                type="url"
-                placeholder="Paste a TikTok or X link to try Downlo live…"
-                autocomplete="off"
-                required
-              />
+              <input id="web-url-input" type="url" placeholder="Paste a TikTok or X link to try Downlo live…" autocomplete="off" required />
             </div>
             <button type="submit" id="web-fetch-btn" class="btn btn-accent dock-submit">
               <span>Fetch Media</span>
@@ -80,26 +72,27 @@
         </div>
 
         <div class="hero-ctas">
-          <a href="#download" class="btn btn-accent btn-lg">
+          <a href="https://github.com/Ashrafty/downlo-releases/releases/latest" data-apk-download class="btn btn-accent btn-lg">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/>
               <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            Download for Android
+            <span data-apk-label>Download for Android</span>
           </a>
-          <a href="#showcase" class="btn btn-surface btn-lg">
+          <a href="#film" class="btn btn-surface btn-lg">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <polygon points="6 4 20 12 6 20 6 4"/>
             </svg>
-            Explore Interactive UI
+            Watch Launch Film
           </a>
         </div>
+        <p class="release-meta mono-muted" data-release-meta>Auto-synced with GitHub Releases &middot; Android 7.0+</p>
 
         <div class="hero-stats">
           <div class="stat">
             <span class="stat-val">6+</span>
-            <span class="stat-lbl">Platforms Supported</span>
+            <span class="stat-lbl">Platforms &amp; Playlists</span>
           </div>
           <div class="stat-div"></div>
           <div class="stat">
@@ -114,50 +107,14 @@
         </div>
       </div>
 
-      <!-- Live Interactive Hero Phone -->
       <div class="hero-visual reveal">
         <div class="phone-stage" id="hero-phone">
           <div class="phone-bezel">
-            <div class="phone-os-screen">
-              <div class="os-status">
-                <span>2:37</span>
-                <div class="os-island">
-                  <div class="eq-mini"><span></span><span></span><span></span><span></span></div>
-                </div>
-                <span>5G 100%</span>
-              </div>
-              <div class="app-mock">
-                <div class="mock-brand">
-                  <img src="./logo.svg" alt="" />
-                  <span>downlo</span>
-                </div>
-                <div class="mock-title">Save videos.<br />Clean &amp; crisp.</div>
-                <div class="mock-input">
-                  <span>vm.tiktok.com/ZSGHMW4yF/</span>
-                  <span class="mock-paste">Paste</span>
-                </div>
-                <div class="mock-cta">Fetch Video &rarr;</div>
-                <div class="mock-card">
-                  <div class="mock-card-top">
-                    <div class="mock-thumb-box">HD</div>
-                    <div>
-                      <strong>@studio_creator</strong>
-                      <small>TikTok &middot; 1080p HD &middot; No Watermark</small>
-                    </div>
-                  </div>
-                  <div class="mock-progress-bar"><div class="mock-progress-fill"></div></div>
-                  <div class="mock-card-btns">
-                    <span class="mock-btn-accent">Download MP4</span>
-                    <span class="mock-btn-dark">MP3</span>
-                  </div>
-                </div>
-                <div class="mock-nav">
-                  <span class="active">Capture</span>
-                  <span>Downloads 18</span>
-                  <span>Studio</span>
-                </div>
-              </div>
-            </div>
+            <img
+              src="https://raw.githubusercontent.com/Ashrafty/downlo-releases/main/media/screenshots/capture.png"
+              alt="Downlo Capture Screen"
+              class="phone-screen"
+            />
           </div>
           <div class="floating-badge badge-top">
             <span class="badge-dot"></span>
@@ -175,7 +132,6 @@
       </div>
     </section>
 
-    <!-- Platform Strip -->
     <section class="platforms-bar">
       <div class="container platforms-inner">
         <span class="mono-muted">WORKS SEAMLESSLY WITH</span>
@@ -183,20 +139,39 @@
           <span class="plat-pill plat-active">TikTok</span>
           <span class="plat-pill">YouTube</span>
           <span class="plat-pill">YouTube Shorts</span>
+          <span class="plat-pill">YouTube Playlists</span>
           <span class="plat-pill">Instagram Reels</span>
           <span class="plat-pill">Facebook</span>
           <span class="plat-pill">X (Twitter)</span>
-          <span class="plat-pill">Photo Carousels</span>
         </div>
       </div>
     </section>
 
-    <!-- Interactive App Showcase -->
+    <section id="film" class="section container reveal">
+      <div class="section-head center">
+        <span class="mono-tag">OFFICIAL LAUNCH FILM</span>
+        <h2>See Downlo in action.</h2>
+        <p>A tour of the Capture workflow, Darkroom Video Feed, YouTube MP3 extraction, and true lock-screen background playback.</p>
+      </div>
+      <div class="cinema-frame">
+        <video
+          id="launch-video"
+          controls
+          playsinline
+          preload="metadata"
+          poster="https://raw.githubusercontent.com/Ashrafty/downlo-releases/main/media/launch_poster.jpg"
+        >
+          <source src="https://raw.githubusercontent.com/Ashrafty/downlo-releases/main/media/downlo_launch_video_720p.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video.
+        </video>
+      </div>
+    </section>
+
     <section id="showcase" class="section container reveal">
       <div class="section-head">
-        <span class="mono-tag">INTERACTIVE WALKTHROUGH</span>
+        <span class="mono-tag">REAL APP SCREENSHOTS</span>
         <h2>Crafted like a darkroom.<br />Engineered for speed.</h2>
-        <p>Click any module below to explore Downlo's Obsidian Studio interface live inside the device preview.</p>
+        <p>Click any screen below to inspect real captures from Downlo on Android.</p>
       </div>
 
       <div class="showcase-grid">
@@ -229,11 +204,11 @@
               <span>Switch apps or turn off your screen — playback continues with full notification controls.</span>
             </div>
           </button>
-          <button class="showcase-tab" data-screen="downloads" role="tab">
+          <button class="showcase-tab" data-screen="playlists" role="tab">
             <span class="tab-num">05</span>
             <div>
-              <strong>Offline Downloads Library</strong>
-              <span>Search by creator or caption, organize MP4s, photos, and MP3s strictly on-device.</span>
+              <strong>Full YouTube Playlists &amp; Downloads</strong>
+              <span>Download entire YouTube playlists as MP4 or MP3 and play them all in the background.</span>
             </div>
           </button>
           <button class="showcase-tab" data-screen="studio" role="tab">
@@ -247,7 +222,12 @@
 
         <div class="showcase-preview">
           <div class="phone-bezel phone-showcase">
-            <div class="phone-os-screen" id="showcase-screen"></div>
+            <img
+              id="showcase-img"
+              src="https://raw.githubusercontent.com/Ashrafty/downlo-releases/main/media/screenshots/capture.png"
+              alt="Downlo Interface Preview"
+              class="phone-screen"
+            />
           </div>
           <div class="showcase-caption">
             <span id="showcase-badge" class="mono-tag">01 &middot; CAPTURE</span>
@@ -257,7 +237,6 @@
       </div>
     </section>
 
-    <!-- Bento Feature Grid -->
     <section id="features" class="section container reveal">
       <div class="section-head center">
         <span class="mono-tag">CAPABILITIES</span>
@@ -267,8 +246,8 @@
       <div class="bento-grid">
         <article class="bento-card bento-wide">
           <div class="bento-icon">&#9889;</div>
-          <h3>Multi-Engine Auto-Fallback</h3>
-          <p>Downlo automatically routes links across its native Android extractor and clean fallback streams — bypassing 403 blocks so every download finishes cleanly in the background with a live notification progress bar.</p>
+          <h3>Full YouTube Playlists &amp; Multi-Engine Fallback</h3>
+          <p>Download entire YouTube playlists as HD MP4s or MP3 audio tracks with live track-by-track progress in your notification bar, plus automatic fallback engines that bypass 403 blocks.</p>
         </article>
 
         <article class="bento-card">
@@ -292,12 +271,11 @@
         <article class="bento-card bento-wide">
           <div class="bento-icon">&#128274;</div>
           <h3>100% On-Device Privacy &amp; Gallery Export</h3>
-          <p>All downloaded videos, photos, and MP3s stay strictly on your phone — no account required, no cloud uploads, and instant export straight into your native Photos album.</p>
+          <p>All downloaded videos, photos, playlists, and MP3s stay strictly on your phone — no account required, no cloud uploads, and instant export straight into your native Photos album.</p>
         </article>
       </div>
     </section>
 
-    <!-- FAQ -->
     <section id="faq" class="section container reveal">
       <div class="section-head center">
         <span class="mono-tag">QUESTIONS</span>
@@ -307,37 +285,37 @@
       <div class="faq-list">
         <details class="faq-item" open>
           <summary>Which platforms does Downlo support?</summary>
-          <p>The Downlo Android app supports TikTok (watermark-free videos, photo carousels, and photo+music MP4 slideshows), YouTube, YouTube Shorts (up to 1080p HD + MP3 audio), Instagram (Reels, Posts &amp; Share links), Facebook videos, X (Twitter) videos &amp; photos, and direct image URLs.</p>
+          <p>The Downlo Android app supports TikTok (watermark-free videos, photo carousels, and photo+music MP4 slideshows), YouTube, YouTube Shorts (up to 1080p HD + MP3 audio), full YouTube Playlists (MP4 &amp; MP3), Instagram (Reels, Posts &amp; Share links), Facebook videos, X (Twitter) videos &amp; photos, and direct image URLs.</p>
         </details>
         <details class="faq-item">
-          <summary>Can I listen to downloaded YouTube MP3s with my screen off?</summary>
-          <p>Yes! Downlo includes a full-screen Obsidian Audio Player backed by a native Android background playback service, complete with lock-screen and notification shade play/pause, scrubbing, and track skip controls.</p>
+          <summary>Can I listen to downloaded YouTube playlists &amp; MP3s with my screen off?</summary>
+          <p>Yes! Downlo includes a full-screen Obsidian Audio Player backed by a native Android background playback service, complete with lock-screen and notification shade play/pause, scrubbing, and Previous/Next track controls.</p>
         </details>
         <details class="faq-item">
           <summary>Do downloads stop if I switch to another app?</summary>
           <p>No. Downloads run inside an Android foreground service with a live progress bar right in your notification area, so you can keep browsing while your media finishes saving.</p>
         </details>
         <details class="faq-item">
-          <summary>Are my videos watermark-free and saved to my Gallery?</summary>
-          <p>Yes. Downlo extracts clean, watermark-free HD streams and automatically exports videos and photos into your device Gallery (configurable anytime in Studio).</p>
+          <summary>How do I always get the latest Android APK?</summary>
+          <p>Every download button on this page automatically syncs with our latest GitHub Release on <code>Ashrafty/downlo-releases</code>, so you always get the newest build immediately when released.</p>
         </details>
       </div>
     </section>
 
-    <!-- Final CTA -->
     <section id="download" class="section container reveal">
       <div class="cta-banner">
         <img src="./logo.svg" alt="Downlo" class="cta-logo" />
         <h2>Ready for cleaner downloads?</h2>
-        <p>Get Downlo on Android for full YouTube, Shorts, Instagram, TikTok, Facebook &amp; X support — or try the live Web Extractor above right now.</p>
+        <p>Download the latest Android release directly below — automatically updated whenever a new version ships.</p>
         <div class="cta-actions">
-          <a href="https://github.com/Ashrafty/downlo_app" target="_blank" rel="noopener" class="btn btn-accent btn-lg">
-            Get Downlo for Android
+          <a href="https://github.com/Ashrafty/downlo-releases/releases/latest" data-apk-download class="btn btn-accent btn-lg">
+            <span data-apk-label>Download Latest Android APK</span>
           </a>
-          <a href="#try" class="btn btn-surface btn-lg">
-            Use Web Extractor
+          <a href="https://github.com/Ashrafty/downlo-releases/releases" target="_blank" rel="noopener" class="btn btn-surface btn-lg">
+            All Releases &amp; Notes
           </a>
         </div>
+        <p class="mono-muted" style="margin-top:16px;" data-release-meta>Auto-synced with GitHub Releases</p>
       </div>
     </section>
   </main>
@@ -349,9 +327,9 @@
     </div>
     <div class="footer-right">
       <a href="#try">Live Extractor</a>
-      <a href="#showcase">Showcase</a>
-      <a href="#features">Features</a>
-      <a href="https://github.com/Ashrafty/downlo_app" target="_blank" rel="noopener">GitHub</a>
+      <a href="#film">Launch Film</a>
+      <a href="#showcase">Screenshots</a>
+      <a href="https://github.com/Ashrafty/downlo-releases" target="_blank" rel="noopener">Releases Repo</a>
     </div>
   </footer>
 

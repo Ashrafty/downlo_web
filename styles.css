@@ -417,7 +417,11 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 34px;
+  margin-bottom: 14px;
+}
+
+.release-meta {
+  margin: 0 0 28px;
 }
 
 .hero-stats {

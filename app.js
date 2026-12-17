@@ -1,154 +1,251 @@
-const MEDIA_PROXY_URL = "https://lhywmzeacrmnfjnhthrj.supabase.co/functions/v1/media-proxy";
+const SUPABASE_URL = "https://lhywmzeacrmnfjnhthrj.supabase.co";
+const MEDIA_PROXY_URL = `${SUPABASE_URL}/functions/v1/media-proxy`;
+const WEB_TRAFFIC_URL = `${SUPABASE_URL}/rest/v1/web_traffic_events`;
 const SUPABASE_KEY = "sb_publishable_DjgYvcqk1e8FhPt8U7fGxQ_65oUT9rR";
+const RELEASES_API = "https://api.github.com/repos/Ashrafty/downlo-releases/releases/latest";
+const RELEASES_FALLBACK = "https://github.com/Ashrafty/downlo-releases/releases/latest";
+const RAW_MEDIA = "https://raw.githubusercontent.com/Ashrafty/downlo-releases/main/media/screenshots";
 
-const STATUS_BAR = `
-  <div class="os-status">
-    <span>2:37</span>
-    <div class="os-island"><div class="eq-mini"><span></span><span></span><span></span><span></span></div></div>
-    <span>5G 100%</span>
-  </div>
-`;
+// --- Lightweight Privacy-Friendly Web Traffic Analytics ---
+function getWebSessionId() {
+  const key = "downlo_web_sid_v1";
+  try {
+    let sid = localStorage.getItem(key);
+    if (!sid || sid.length < 8) {
+      sid = (crypto.randomUUID ? crypto.randomUUID() : `web_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
+      localStorage.setItem(key, sid);
+    }
+    return sid;
+  } catch {
+    return `web_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
 
+function detectClientInfo() {
+  const ua = navigator.userAgent || "";
+  const deviceType = /ipad|tablet/i.test(ua)
+    ? "tablet"
+    : /mobi|android|iphone/i.test(ua)
+    ? "mobile"
+    : "desktop";
+  const browser = /edg\//i.test(ua)
+    ? "Edge"
+    : /firefox|fxios/i.test(ua)
+    ? "Firefox"
+    : /chrome|crios/i.test(ua)
+    ? "Chrome"
+    : /safari/i.test(ua)
+    ? "Safari"
+    : "Other";
+  const osName = /android/i.test(ua)
+    ? "Android"
+    : /iphone|ipad|ipod/i.test(ua)
+    ? "iOS"
+    : /windows/i.test(ua)
+    ? "Windows"
+    : /mac os x/i.test(ua)
+    ? "macOS"
+    : /linux/i.test(ua)
+    ? "Linux"
+    : "Other";
+  let referrerHost = "";
+  try {
+    if (document.referrer) {
+      const r = new URL(document.referrer);
+      if (r.hostname && r.hostname !== location.hostname) {
+        referrerHost = r.hostname.replace(/^www\./, "");
+      }
+    }
+  } catch {}
+  return {
+    device_type: deviceType,
+    browser,
+    os_name: osName,
+    screen_size: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
+    referrer: referrerHost || "direct",
+    page_path: location.pathname || "/",
+  };
+}
+
+let cachedGeoPromise = null;
+function getVisitorGeo() {
+  if (cachedGeoPromise) return cachedGeoPromise;
+  cachedGeoPromise = (async () => {
+    try {
+      const cached = sessionStorage.getItem("downlo_geo_v1");
+      if (cached) return JSON.parse(cached);
+    } catch {}
+    try {
+      const res = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(4500) });
+      const data = await res.json();
+      if (data && data.success) {
+        const geo = {
+          country: String(data.country || "").slice(0, 64),
+          country_code: String(data.country_code || "").slice(0, 8),
+          city: String(data.city || "").slice(0, 80),
+          isp: String(data.connection?.isp || data.connection?.org || "").slice(0, 120),
+        };
+        try { sessionStorage.setItem("downlo_geo_v1", JSON.stringify(geo)); } catch {}
+        return geo;
+      }
+    } catch {}
+    return {};
+  })();
+  return cachedGeoPromise;
+}
+
+async function trackWebEvent(eventType, metaLabel = "") {
+  try {
+    const [geo] = await Promise.all([getVisitorGeo()]);
+    const info = detectClientInfo();
+    await fetch(WEB_TRAFFIC_URL, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        session_id: getWebSessionId(),
+        event_type: eventType,
+        page_path: info.page_path,
+        referrer: info.referrer,
+        device_type: info.device_type,
+        browser: info.browser,
+        os_name: info.os_name,
+        screen_size: info.screen_size,
+        country: geo.country || null,
+        country_code: geo.country_code || null,
+        city: geo.city || null,
+        isp: geo.isp || null,
+        meta_label: metaLabel ? String(metaLabel).slice(0, 120) : null,
+      }),
+    });
+  } catch {}
+}
+
+// Log page view on load
+trackWebEvent("page_view");
+
+// Track launch video play once per load
+const launchVideo = document.getElementById("launch-video");
+let videoTracked = false;
+if (launchVideo) {
+  launchVideo.addEventListener("play", () => {
+    if (!videoTracked) {
+      videoTracked = true;
+      trackWebEvent("video_play", "launch_film");
+    }
+  });
+}
+
+// --- Auto-Sync Latest Android APK Release from GitHub ---
+let activeReleaseTag = "latest";
+async function syncLatestRelease() {
+  try {
+    const res = await fetch(RELEASES_API, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!res.ok) return;
+    const rel = await res.json();
+    const tag = rel.tag_name || "Latest";
+    activeReleaseTag = tag;
+    const assets = Array.isArray(rel.assets) ? rel.assets : [];
+    const apk = assets.find((a) => String(a.name || "").toLowerCase().endsWith(".apk"));
+    const downloadUrl = apk?.browser_download_url || rel.html_url || RELEASES_FALLBACK;
+    const sizeMb = apk?.size ? `${(apk.size / (1024 * 1024)).toFixed(1)} MB` : "";
+    const published = rel.published_at
+      ? new Date(rel.published_at).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : "";
+
+    document.querySelectorAll("[data-apk-download]").forEach((el) => {
+      el.setAttribute("href", downloadUrl);
+      if (apk?.browser_download_url) {
+        el.setAttribute("download", apk.name || `downlo-${tag}.apk`);
+      }
+    });
+
+    document.querySelectorAll("[data-release-tag]").forEach((el) => {
+      el.textContent = `${tag} AVAILABLE`;
+    });
+
+    document.querySelectorAll("[data-apk-label]").forEach((el) => {
+      el.textContent = sizeMb ? `Download ${tag} APK (${sizeMb})` : `Download ${tag} APK`;
+    });
+
+    const metaParts = [tag, sizeMb, published ? `Released ${published}` : "", "Android 7.0+"].filter(Boolean);
+    document.querySelectorAll("[data-release-meta]").forEach((el) => {
+      el.textContent = metaParts.join(" · ");
+    });
+  } catch (_) {}
+}
+syncLatestRelease();
+
+// Track APK download button clicks
+document.querySelectorAll("[data-apk-download]").forEach((el) => {
+  el.addEventListener("click", () => {
+    trackWebEvent("apk_download_click", activeReleaseTag);
+  });
+});
+
+// --- Interactive Real Screenshot Showcase ---
 const SCREENS = {
   capture: {
+    src: `${RAW_MEDIA}/capture.png`,
     badge: "01 · CAPTURE",
     desc: "Clipboard Radar auto-pastes copied TikTok, YouTube, Instagram, Facebook & X links instantly.",
-    html: `${STATUS_BAR}
-      <div class="app-mock">
-        <div class="mock-brand"><img src="./logo.svg" alt="" /><span>downlo</span></div>
-        <div class="mock-title">Save videos.<br/>Clean &amp; crisp.</div>
-        <div class="mock-input"><span>youtu.be/shorts/HD1080</span><span class="mock-paste">Paste</span></div>
-        <div class="mock-cta">Fetch Video &rarr;</div>
-        <div class="mock-card">
-          <div class="mock-card-top">
-            <div class="mock-thumb-box">1080p</div>
-            <div><strong>@creator_studio</strong><small>YouTube Shorts &middot; HD</small></div>
-          </div>
-          <div class="mock-card-btns">
-            <span class="mock-btn-accent">Download MP4</span>
-            <span class="mock-btn-dark">MP3</span>
-          </div>
-        </div>
-        <div class="mock-nav"><span class="active">Capture</span><span>Downloads 18</span><span>Studio</span></div>
-      </div>`,
   },
   player: {
+    src: `${RAW_MEDIA}/darkroom_player.png`,
     badge: "02 · DARKROOM VIDEO PLAYER",
     desc: "Swipe vertically through your saved 1080p clips offline with Gallery export and one-tap sharing.",
-    html: `${STATUS_BAR}
-      <div class="app-mock" style="justify-content:space-between;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div><strong style="font-size:12px;">@commentverse0</strong><div style="font-size:9px;color:#9e9eae;">TikTok &middot; 1080p HD &middot; 3.3 MB</div></div>
-          <span style="padding:3px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.16);font-family:'JetBrains Mono',monospace;font-size:9px;">1 / 18</span>
-        </div>
-        <div class="mock-card" style="flex:1;justify-content:center;align-items:center;text-align:center;background:linear-gradient(180deg,#181822,#0d0d13);">
-          <div class="mock-play-circle">&#9654;</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#c8ff3d;margin-top:6px;">SWIPE UP FOR NEXT VIDEO</div>
-        </div>
-        <div>
-          <div class="mock-progress-bar" style="margin-bottom:8px;"><div class="mock-progress-fill" style="width:45%;"></div></div>
-          <div class="mock-card-btns">
-            <span class="mock-btn-dark" style="flex:1;text-align:center;color:#34d399;">&#10003; Saved</span>
-            <span class="mock-btn-accent">Share</span>
-          </div>
-        </div>
-      </div>`,
   },
   audio: {
+    src: `${RAW_MEDIA}/audio_player.png`,
     badge: "03 · OBSIDIAN AUDIO PLAYER",
     desc: "Extract crisp MP3 audio from YouTube, Shorts, or TikTok and play tracks with seek & loop.",
-    html: `${STATUS_BAR}
-      <div class="app-mock" style="text-align:center;">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#c8ff3d;letter-spacing:.14em;">AUDIO PLAYER</div>
-        <div style="font-size:9.5px;color:#646476;">YouTube &middot; MP3 &middot; 320 kbps</div>
-        <div class="mock-audio-disc">
-          <div class="eq-mini" style="height:26px;gap:4px;"><span></span><span></span><span></span><span></span></div>
-          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#c8ff3d;">MP3</span>
-        </div>
-        <strong style="font-size:13px;">Midnight Synth Session</strong>
-        <div style="font-size:10px;color:#9e9eae;margin-top:-6px;">@studio_audio</div>
-        <div class="mock-progress-bar" style="margin-top:8px;"><div class="mock-progress-fill" style="width:62%;"></div></div>
-        <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:9px;color:#646476;"><span>01:24</span><span>02:18</span></div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px;">
-          <span style="color:#9e9eae;">&#9198;</span>
-          <div class="mock-play-circle">&#10074;&#10074;</div>
-          <span style="color:#9e9eae;">&#9197;</span>
-        </div>
-      </div>`,
   },
   notif: {
+    src: `${RAW_MEDIA}/background_controls.png`,
     badge: "04 · BACKGROUND PLAYBACK",
     desc: "Lock your screen or switch apps — music keeps playing with full notification & Dynamic Port controls.",
-    html: `${STATUS_BAR}
-      <div class="app-mock">
-        <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;line-height:1;margin-top:4px;">2:37</div>
-        <div style="font-size:10px;color:#9e9eae;margin-top:-6px;">Thu, Dec 17 &middot; Lock Screen</div>
-        <div class="mock-notif-card">
-          <div class="mock-card-top">
-            <div class="mock-thumb-box">MP3</div>
-            <div><strong>Midnight Synth Session</strong><small>@studio_audio &middot; YouTube</small></div>
-          </div>
-          <div class="mock-progress-bar"><div class="mock-progress-fill" style="width:52%;"></div></div>
-          <div style="display:flex;justify-content:space-around;font-size:13px;padding-top:2px;">
-            <span>&#9198;</span><strong style="color:#c8ff3d;">&#10074;&#10074;</strong><span>&#9197;</span>
-          </div>
-        </div>
-        <div style="margin-top:auto;text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:#646476;">SCREEN OFF &middot; PLAYING SMOOTHLY</div>
-      </div>`,
   },
-  downloads: {
-    badge: "05 · OFFLINE DOWNLOADS",
-    desc: "Search by creator or caption and manage all your saved videos, photos, and MP3s on-device.",
-    html: `${STATUS_BAR}
-      <div class="app-mock">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <strong style="font-family:'Space Grotesk',sans-serif;font-size:17px;">Downloads</strong>
-          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#646476;">18 &middot; 42.6 MB</span>
-        </div>
-        <div class="mock-input"><span>Filter by @creator or caption…</span></div>
-        <div class="mock-grid-2">
-          <div class="mock-tile"><span class="mono-tag" style="font-size:8px;">MP3</span><div><strong style="font-size:10px;">@jawed</strong><div style="font-size:8.5px;color:#9e9eae;">00:19 &middot; 646 KB</div></div></div>
-          <div class="mock-tile"><span class="mono-tag" style="font-size:8px;">1080p</span><div><strong style="font-size:10px;">@commentverse0</strong><div style="font-size:8.5px;color:#9e9eae;">01:00 &middot; 3.3 MB</div></div></div>
-          <div class="mock-tile"><span class="mono-tag" style="font-size:8px;">REEL</span><div><strong style="font-size:10px;">@design_daily</strong><div style="font-size:8.5px;color:#9e9eae;">00:34 &middot; 4.8 MB</div></div></div>
-          <div class="mock-tile"><span class="mono-tag" style="font-size:8px;">SHORT</span><div><strong style="font-size:10px;">@tech_clips</strong><div style="font-size:8.5px;color:#9e9eae;">00:45 &middot; 6.1 MB</div></div></div>
-        </div>
-        <div class="mock-nav"><span>Capture</span><span class="active">Downloads 18</span><span>Studio</span></div>
-      </div>`,
+  playlists: {
+    src: `${RAW_MEDIA}/playlist_detail.png`,
+    badge: "05 · YOUTUBE PLAYLISTS",
+    desc: "Download entire YouTube playlists as MP4 or MP3 and play all tracks seamlessly in the background.",
   },
   studio: {
+    src: `${RAW_MEDIA}/studio.png`,
     badge: "06 · STUDIO PREFERENCES",
     desc: "Configure auto-fallback engines, Gallery export, Clipboard Radar, and one-tap app updates.",
-    html: `${STATUS_BAR}
-      <div class="app-mock">
-        <strong style="font-family:'Space Grotesk',sans-serif;font-size:17px;">Studio</strong>
-        <div class="mock-row-toggle"><div><strong style="display:block;font-size:10.5px;">Auto-fallback</strong><small style="font-size:8.5px;color:#9e9eae;">Switch engines if blocked</small></div><div class="mock-switch"></div></div>
-        <div class="mock-row-toggle"><div><strong style="display:block;font-size:10.5px;">App &amp; Engine Updates</strong><small style="font-size:8.5px;color:#9e9eae;">Check latest updates</small></div><span class="mock-btn-dark" style="color:#c8ff3d;border-color:rgba(200,255,61,.4);">Update</span></div>
-        <div class="mock-row-toggle"><div><strong style="display:block;font-size:10.5px;">Auto-save to Gallery</strong><small style="font-size:8.5px;color:#9e9eae;">Export to Photos album</small></div><div class="mock-switch"></div></div>
-        <div class="mock-row-toggle"><div><strong style="display:block;font-size:10.5px;">Clipboard radar</strong><small style="font-size:8.5px;color:#9e9eae;">Auto-detect copied links</small></div><div class="mock-switch"></div></div>
-        <div class="mock-nav"><span>Capture</span><span>Downloads 18</span><span class="active">Studio</span></div>
-      </div>`,
   },
 };
 
 const tabs = document.querySelectorAll(".showcase-tab");
-const showcaseScreen = document.getElementById("showcase-screen");
+const showcaseImg = document.getElementById("showcase-img");
 const showcaseBadge = document.getElementById("showcase-badge");
 const showcaseDesc = document.getElementById("showcase-desc");
 
-function renderScreen(key) {
-  const item = SCREENS[key];
-  if (!item || !showcaseScreen) return;
-  showcaseScreen.innerHTML = item.html;
-  showcaseBadge.textContent = item.badge;
-  showcaseDesc.textContent = item.desc;
-}
-renderScreen("capture");
-
 tabs.forEach((tab) => {
   tab.addEventListener("click", () => {
+    const item = SCREENS[tab.dataset.screen];
+    if (!item || !showcaseImg) return;
     tabs.forEach((t) => t.classList.remove("active"));
     tab.classList.add("active");
-    renderScreen(tab.dataset.screen);
+    showcaseImg.style.opacity = "0.25";
+    setTimeout(() => {
+      showcaseImg.src = item.src;
+      showcaseBadge.textContent = item.badge;
+      showcaseDesc.textContent = item.desc;
+      showcaseImg.style.opacity = "1";
+    }, 120);
   });
 });
 
@@ -205,59 +302,39 @@ if (form) {
     e.preventDefault();
     const rawUrl = urlInput.value.trim();
     if (!rawUrl) return;
-
     fetchBtn.disabled = true;
     fetchBtn.querySelector("span").textContent = "Extracting…";
     resultBox.classList.remove("hidden");
     resultBox.innerHTML = `<p class="mono-muted" style="margin:0;">Inspecting clean stream…</p>`;
-
     try {
       const res = await fetch(MEDIA_PROXY_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: SUPABASE_KEY,
-        },
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
         body: JSON.stringify({ url: rawUrl }),
       });
       const data = await res.json();
-      if (!res.ok || data.error) {
-        throw new Error(data.error || "Could not extract media from that link.");
-      }
-
+      if (!res.ok || data.error) throw new Error(data.error || "Could not extract media from that link.");
+      trackWebEvent("web_extract_success", data.platform || "web");
       const author = data.author?.username ? `@${data.author.username}` : "Creator";
       const title = data.description || "Ready to download";
       const thumb = data.thumbnail || "./logo.svg";
       const safeId = (data.id || Date.now()).toString().slice(-8);
-
       const buttons = [];
       if (data.videoUrl) {
-        const href = buildProxyDownloadUrl(data.videoUrl, `downlo_${safeId}.mp4`);
-        buttons.push(`<a class="btn btn-accent" href="${href}" download>Download MP4</a>`);
+        buttons.push(`<a class="btn btn-accent" href="${buildProxyDownloadUrl(data.videoUrl, `downlo_${safeId}.mp4`)}" download>Download MP4</a>`);
       }
       if (Array.isArray(data.images) && data.images.length > 0) {
         data.images.slice(0, 4).forEach((imgUrl, idx) => {
-          const href = buildProxyDownloadUrl(imgUrl, `downlo_${safeId}_${idx + 1}.jpg`);
           const label = data.images.length > 1 ? `Photo ${idx + 1}` : "Download Photo";
-          buttons.push(`<a class="btn btn-accent" href="${href}" download>${label}</a>`);
+          buttons.push(`<a class="btn btn-accent" href="${buildProxyDownloadUrl(imgUrl, `downlo_${safeId}_${idx + 1}.jpg`)}" download>${label}</a>`);
         });
       }
       if (data.audioUrl) {
-        const href = buildProxyDownloadUrl(data.audioUrl, `downlo_${safeId}.mp3`);
-        buttons.push(`<a class="btn btn-surface" href="${href}" download>Save Audio (MP3)</a>`);
+        buttons.push(`<a class="btn btn-surface" href="${buildProxyDownloadUrl(data.audioUrl, `downlo_${safeId}.mp3`)}" download>Save Audio (MP3)</a>`);
       }
-
-      resultBox.innerHTML = `
-        <div class="web-result-row">
-          <img class="web-thumb" src="${escapeHtml(thumb)}" alt="" />
-          <div class="web-meta">
-            <strong>${escapeHtml(author)}</strong>
-            <p>${escapeHtml(title)}</p>
-            <div class="web-dl-actions">${buttons.join("")}</div>
-          </div>
-        </div>
-      `;
+      resultBox.innerHTML = `<div class="web-result-row"><img class="web-thumb" src="${escapeHtml(thumb)}" alt="" /><div class="web-meta"><strong>${escapeHtml(author)}</strong><p>${escapeHtml(title)}</p><div class="web-dl-actions">${buttons.join("")}</div></div></div>`;
     } catch (err) {
+      trackWebEvent("web_extract_failed", err.message);
       resultBox.innerHTML = `<p class="web-error">${escapeHtml(err.message)}</p>`;
     } finally {
       fetchBtn.disabled = false;
