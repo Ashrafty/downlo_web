@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Downlo — Save Videos, Photos &amp; Music. Clean &amp; Crisp.</title>
+  <meta name="description" content="Downlo is the Obsidian Studio media downloader for TikTok, YouTube, Shorts, Instagram, Facebook & X. Zero watermarks, MP3 extraction, background audio player, and offline vault." />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-lime" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="nav-wrap">
+    <nav class="nav container">
+      <a href="#top" class="brand">
+        <img src="./logo.svg" alt="Downlo logo" class="brand-logo" />
+        <span class="brand-name">downlo</span>
+      </a>
+      <div class="nav-links">
+        <a href="#try">Try Live</a>
+        <a href="#showcase">Interactive Tour</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-actions">
+        <a href="https://github.com/Ashrafty/downlo_app" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
+        <a href="#download" class="btn btn-accent">Get Downlo</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero container">
+      <div class="hero-copy reveal">
+        <div class="eyebrow-pill">
+          <span class="pulse-dot"></span>
+          <span>OBSIDIAN STUDIO EDITION &middot; ANDROID &amp; WEB</span>
+        </div>
+        <h1>Save videos, photos &amp; music.<br /><span class="text-accent">Clean &amp; crisp.</span></h1>
+        <p class="hero-sub">
+          The ultra-fast, watermark-free media studio for TikTok, YouTube, Shorts, Instagram, Facebook &amp; X. Built with an in-app Darkroom Video Feed, Obsidian MP3 Audio Player, and true lock-screen background playback.
+        </p>
+
+        <!-- Live Web Downloader Widget -->
+        <div id="try" class="live-dock">
+          <div class="live-dock-header">
+            <span class="mono-tag">LIVE WEB EXTRACTOR</span>
+            <span class="mono-muted">TikTok &middot; X (Twitter) &middot; Direct Images</span>
+          </div>
+          <form id="web-extract-form" class="dock-form">
+            <div class="dock-input-wrap">
+              <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <input
+                id="web-url-input"
+                type="url"
+                placeholder="Paste a TikTok or X link to try Downlo live…"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <button type="submit" id="web-fetch-btn" class="btn btn-accent dock-submit">
+              <span>Fetch Media</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </form>
+          <div id="web-result" class="web-result hidden"></div>
+        </div>
+
+        <div class="hero-ctas">
+          <a href="#download" class="btn btn-accent btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download for Android
+          </a>
+          <a href="#showcase" class="btn btn-surface btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+            Explore Interactive UI
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-val">6+</span>
+            <span class="stat-lbl">Platforms Supported</span>
+          </div>
+          <div class="stat-div"></div>
+          <div class="stat">
+            <span class="stat-val">1080p</span>
+            <span class="stat-lbl">Watermark-Free HD</span>
+          </div>
+          <div class="stat-div"></div>
+          <div class="stat">
+            <span class="stat-val">MP3</span>
+            <span class="stat-lbl">Background Player</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Interactive Hero Phone -->
+      <div class="hero-visual reveal">
+        <div class="phone-stage" id="hero-phone">
+          <div class="phone-bezel">
+            <div class="phone-os-screen">
+              <div class="os-status">
+                <span>2:37</span>
+                <div class="os-island">
+                  <div class="eq-mini"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <span>5G 100%</span>
+              </div>
+              <div class="app-mock">
+                <div class="mock-brand">
+                  <img src="./logo.svg" alt="" />
+                  <span>downlo</span>
+                </div>
+                <div class="mock-title">Save videos.<br />Clean &amp; crisp.</div>
+                <div class="mock-input">
+                  <span>vm.tiktok.com/ZSGHMW4yF/</span>
+                  <span class="mock-paste">Paste</span>
+                </div>
+                <div class="mock-cta">Fetch Video &rarr;</div>
+                <div class="mock-card">
+                  <div class="mock-card-top">
+                    <div class="mock-thumb-box">HD</div>
+                    <div>
+                      <strong>@studio_creator</strong>
+                      <small>TikTok &middot; 1080p HD &middot; No Watermark</small>
+                    </div>
+                  </div>
+                  <div class="mock-progress-bar"><div class="mock-progress-fill"></div></div>
+                  <div class="mock-card-btns">
+                    <span class="mock-btn-accent">Download MP4</span>
+                    <span class="mock-btn-dark">MP3</span>
+                  </div>
+                </div>
+                <div class="mock-nav">
+                  <span class="active">Capture</span>
+                  <span>Downloads 18</span>
+                  <span>Studio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-badge badge-top">
+            <span class="badge-dot"></span>
+            <span>Zero Watermarks &middot; 1080p HD</span>
+          </div>
+          <div class="floating-badge badge-bottom">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Background Audio + Controls</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Strip -->
+    <section class="platforms-bar">
+      <div class="container platforms-inner">
+        <span class="mono-muted">WORKS SEAMLESSLY WITH</span>
+        <div class="platform-pills">
+          <span class="plat-pill plat-active">TikTok</span>
+          <span class="plat-pill">YouTube</span>
+          <span class="plat-pill">YouTube Shorts</span>
+          <span class="plat-pill">Instagram Reels</span>
+          <span class="plat-pill">Facebook</span>
+          <span class="plat-pill">X (Twitter)</span>
+          <span class="plat-pill">Photo Carousels</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive App Showcase -->
+    <section id="showcase" class="section container reveal">
+      <div class="section-head">
+        <span class="mono-tag">INTERACTIVE WALKTHROUGH</span>
+        <h2>Crafted like a darkroom.<br />Engineered for speed.</h2>
+        <p>Click any module below to explore Downlo's Obsidian Studio interface live inside the device preview.</p>
+      </div>
+
+      <div class="showcase-grid">
+        <div class="showcase-tabs" role="tablist">
+          <button class="showcase-tab active" data-screen="capture" role="tab">
+            <span class="tab-num">01</span>
+            <div>
+              <strong>Instant Capture &amp; Auto-Paste</strong>
+              <span>Clipboard Radar detects copied links automatically — one tap to fetch and save.</span>
+            </div>
+          </button>
+          <button class="showcase-tab" data-screen="player" role="tab">
+            <span class="tab-num">02</span>
+            <div>
+              <strong>TikTok-Style Darkroom Player</strong>
+              <span>Swipe vertically through your saved 1080p clips offline, with one-tap Gallery export.</span>
+            </div>
+          </button>
+          <button class="showcase-tab" data-screen="audio" role="tab">
+            <span class="tab-num">03</span>
+            <div>
+              <strong>Obsidian Audio Player (MP3)</strong>
+              <span>Extract crisp MP3 audio from YouTube, Shorts, or TikTok and listen with seek &amp; loop.</span>
+            </div>
+          </button>
+          <button class="showcase-tab" data-screen="notif" role="tab">
+            <span class="tab-num">04</span>
+            <div>
+              <strong>Background &amp; Lock-Screen Controls</strong>
+              <span>Switch apps or turn off your screen — playback continues with full notification controls.</span>
+            </div>
+          </button>
+          <button class="showcase-tab" data-screen="downloads" role="tab">
+            <span class="tab-num">05</span>
+            <div>
+              <strong>Offline Downloads Library</strong>
+              <span>Search by creator or caption, organize MP4s, photos, and MP3s strictly on-device.</span>
+            </div>
+          </button>
+          <button class="showcase-tab" data-screen="studio" role="tab">
+            <span class="tab-num">06</span>
+            <div>
+              <strong>Minimal Studio Preferences</strong>
+              <span>Auto-fallback engines, auto-save to Gallery, Clipboard Radar, and one-tap updates.</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="showcase-preview">
+          <div class="phone-bezel phone-showcase">
+            <div class="phone-os-screen" id="showcase-screen"></div>
+          </div>
+          <div class="showcase-caption">
+            <span id="showcase-badge" class="mono-tag">01 &middot; CAPTURE</span>
+            <p id="showcase-desc">Clipboard Radar auto-pastes copied TikTok, YouTube, Instagram, Facebook &amp; X links instantly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Feature Grid -->
+    <section id="features" class="section container reveal">
+      <div class="section-head center">
+        <span class="mono-tag">CAPABILITIES</span>
+        <h2>Everything you need.<br />Zero clutter.</h2>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card bento-wide">
+          <div class="bento-icon">&#9889;</div>
+          <h3>Multi-Engine Auto-Fallback</h3>
+          <p>Downlo automatically routes links across its native Android extractor and clean fallback streams — bypassing 403 blocks so every download finishes cleanly in the background with a live notification progress bar.</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-icon">&#127916;</div>
+          <h3>Photo + Music &rarr; 1080p MP4</h3>
+          <p>Turn TikTok photo posts and carousels into real playable 1080p HD videos synced with their full original soundtrack using on-device FFmpeg composition.</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-icon">&#127911;</div>
+          <h3>YouTube &amp; Shorts MP3</h3>
+          <p>Save any YouTube video, vertical 1080p Short, or Instagram Reel — or pull crisp MP3 audio with artwork straight into the built-in Audio Player.</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-icon">&#128276;</div>
+          <h3>True Background Media</h3>
+          <p>Powered by a native Android MediaSession foreground service. Pause, scrub, or skip tracks directly from your lock screen or notification shade.</p>
+        </article>
+
+        <article class="bento-card bento-wide">
+          <div class="bento-icon">&#128274;</div>
+          <h3>100% On-Device Privacy &amp; Gallery Export</h3>
+          <p>All downloaded videos, photos, and MP3s stay strictly on your phone — no account required, no cloud uploads, and instant export straight into your native Photos album.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section container reveal">
+      <div class="section-head center">
+        <span class="mono-tag">QUESTIONS</span>
+        <h2>Frequently asked.</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Which platforms does Downlo support?</summary>
+          <p>The Downlo Android app supports TikTok (watermark-free videos, photo carousels, and photo+music MP4 slideshows), YouTube, YouTube Shorts (up to 1080p HD + MP3 audio), Instagram (Reels, Posts &amp; Share links), Facebook videos, X (Twitter) videos &amp; photos, and direct image URLs.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I listen to downloaded YouTube MP3s with my screen off?</summary>
+          <p>Yes! Downlo includes a full-screen Obsidian Audio Player backed by a native Android background playback service, complete with lock-screen and notification shade play/pause, scrubbing, and track skip controls.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do downloads stop if I switch to another app?</summary>
+          <p>No. Downloads run inside an Android foreground service with a live progress bar right in your notification area, so you can keep browsing while your media finishes saving.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are my videos watermark-free and saved to my Gallery?</summary>
+          <p>Yes. Downlo extracts clean, watermark-free HD streams and automatically exports videos and photos into your device Gallery (configurable anytime in Studio).</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="download" class="section container reveal">
+      <div class="cta-banner">
+        <img src="./logo.svg" alt="Downlo" class="cta-logo" />
+        <h2>Ready for cleaner downloads?</h2>
+        <p>Get Downlo on Android for full YouTube, Shorts, Instagram, TikTok, Facebook &amp; X support — or try the live Web Extractor above right now.</p>
+        <div class="cta-actions">
+          <a href="https://github.com/Ashrafty/downlo_app" target="_blank" rel="noopener" class="btn btn-accent btn-lg">
+            Get Downlo for Android
+          </a>
+          <a href="#try" class="btn btn-surface btn-lg">
+            Use Web Extractor
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <div class="footer-left">
+      <img src="./logo.svg" alt="Downlo" class="footer-logo" />
+      <span><strong>downlo</strong> &middot; Obsidian Studio Edition</span>
+    </div>
+    <div class="footer-right">
+      <a href="#try">Live Extractor</a>
+      <a href="#showcase">Showcase</a>
+      <a href="#features">Features</a>
+      <a href="https://github.com/Ashrafty/downlo_app" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
